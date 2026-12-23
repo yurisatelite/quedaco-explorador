@@ -22,10 +22,11 @@ Escolha uma cena com uma das quatro grades hexagonais nativas do Foundry. Clique
 
 ## Explorar
 
-- Clique em um hex no painel ou use Selecionar na barra de ferramentas do canvas.
-- Na barra do canvas, use Explorar, Parcial ou Ocultar. Clique para alterar um hex ou arraste para pintar vários de uma vez.
+- No mapa, com a ferramenta padrão: **botão direito libera**, **botão esquerdo bloqueia**. Arrastar com o direito continua movendo o mapa.
+- Áreas liberadas mostram um número. **Clique no número** para ler e escrever notas daquele lugar.
+- Para várias áreas de uma vez, escolha um pincel (liberar, parcial ou bloquear) e arraste. A barra também tem a opacidade da cobertura e a Ficha completa.
 - No painel, dê um nome fantasia e edite terreno, região, tags e descrição. Sem nome personalizado, a área aparece como **Área 001**, com número curto **A001**. Códigos técnicos ficam internos.
-- **Ctrl/Shift + clique** seleciona várias áreas. No canvas, use Selecionar e arraste uma caixa. Escolha terreno e região para a seleção; tags são adicionadas sem apagar as existentes.
+- **Ctrl/Shift + clique** seleciona várias áreas. No canvas, segure Shift e arraste uma caixa; depois abra a Ficha completa. Escolha terreno e região para a seleção; tags são adicionadas sem apagar as existentes.
 - Use **Desativar** para retirar hexes de borda da exploração e da contagem. O conteúdo é guardado. **Mostrar desativadas** permite selecioná-las e **Reativar** restaura seu uso.
 - Depois de definir as bordas, use **Configuração → Renumerar áreas ativas** se quiser números consecutivos. Isso muda apenas os números; nomes, NPCs, notas e demais dados permanecem no mesmo lugar. Reativar uma área cujo número foi reutilizado atribui outro número disponível.
 - Use **Centralizar no canvas** para encontrar o hex no mapa completo. O zoom e a navegação são os nativos do Foundry.

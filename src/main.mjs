@@ -1,10 +1,12 @@
-import {ID, readConfig} from './core.mjs';
+import {ID, SCHEMA, readConfig, migrateConfig} from './core.mjs';
 import {createApi} from './api.mjs';
 import {createExplorerApp} from './app.mjs';
 import {createExplorerLayer} from './layer.mjs';
+import {createNotesApp} from './notes.mjs';
+import {createOpacityApp} from './opacity.mjs';
 import {createCampaignBridge, familyApi} from './campaign.mjs';
 import {installSceneConfig, validateSceneUpdate} from './scene-config.mjs';
-let api, app, selectedId, bridge;
+let api, app, notes, opacity, selectedId, bridge;
 const selectedIds = new Set();
 const report = action => Promise.resolve().then(action).catch(error => {console.error(ID, error); ui.notifications.error(error.message);});
 const open = (sceneId) => {
@@ -16,9 +18,12 @@ const open = (sceneId) => {
 function refresh() {
   canvas?.[ID]?.refresh();
   if (app?.rendered) app.render({force: true});
+  notes?.sync();
 }
+const openNotes = id => notes?.show(id);
+const openOpacity = () => opacity?.render({force: true});
 Hooks.once('init', () => {
-  const layerClass = createExplorerLayer({getApi: () => api, getSelection: () => selectedId, getSelections: () => [...selectedIds], open, report});
+  const layerClass = createExplorerLayer({getApi: () => api, getSelection: () => selectedId, getSelections: () => [...selectedIds], open, openNotes, openOpacity, report});
   CONFIG.Canvas.layers[ID] = {layerClass, group: 'interface'};
   for (const [key, type, initial] of [['tagCatalog', Array, []], ['currentLocation', Object, {}]]) {
     game.settings.register(ID, key, {scope: 'world', config: false, type, default: initial, onChange: refresh});
@@ -27,6 +32,8 @@ Hooks.once('init', () => {
 Hooks.once('ready', async () => {
   const App = createExplorerApp({getApi: () => api, getSelection: () => selectedId, getSelections: () => [...selectedIds], clearSelection: () => {selectedIds.clear(); selectedId = null; refresh();}, report});
   app = new App();
+  notes = new (createNotesApp({getApi: () => api, report}))();
+  opacity = new (createOpacityApp({getApi: () => api, report}))();
   api = createApi(game, {open, emit: (name, data) => Hooks.callAll(name, data),
     select: (hex, {additive = false, toggle = true} = {}) => {
       if (!additive || app.sceneId !== hex.sceneId) selectedIds.clear();
@@ -43,8 +50,8 @@ Hooks.once('ready', async () => {
   bridge = createCampaignBridge(game, api, {emit: (name, data) => Hooks.callAll(name, data)});
   Object.assign(api, bridge);
   if (game.user.isGM && (!game.users.activeGM || game.users.activeGM.id === game.user.id)) {
-    for (const scene of game.scenes) if (readConfig(scene).enabled && (scene.flags?.[ID]?.schema ?? 1) < 2) {
-      try {await api.configureScene(scene.id, {});} catch (error) {console.warn(`${ID}: migração adiada para ${scene.name}: ${error.message}`);}
+    for (const scene of game.scenes) if (readConfig(scene).enabled && (scene.flags?.[ID]?.schema ?? 1) < SCHEMA) {
+      try {await api.configureScene(scene.id, migrateConfig(readConfig(scene), scene.flags?.[ID]?.schema));} catch (error) {console.warn(`${ID}: migração adiada para ${scene.name}: ${error.message}`);}
     }
   }
   await bridge.initialize();
@@ -62,7 +69,7 @@ Hooks.once('ready', async () => {
   refresh();
 });
 Hooks.on('updateScene', scene => {if (canvas.scene?.id === scene.id || app?.sceneId === scene.id) refresh();});
-Hooks.on('canvasReady', () => {selectedIds.clear(); selectedId = null; if (app) app.sceneId = canvas.scene?.id; refresh();});
+Hooks.on('canvasReady', () => {selectedIds.clear(); selectedId = null; if (app) app.sceneId = canvas.scene?.id; notes?.close(); opacity?.close(); refresh();});
 Hooks.on('deleteScene', () => {selectedIds.clear(); selectedId = null; refresh();});
 Hooks.on('renderSceneConfig', (application, html) => report(() => installSceneConfig(application, html, {open, report})));
 Hooks.on('preUpdateScene', (scene, changes) => {

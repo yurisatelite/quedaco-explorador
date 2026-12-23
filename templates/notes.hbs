@@ -1,0 +1,9 @@
+<div class="qe-small" data-notes-area="{{hex.id}}">
+  <header class="qe-notes-head"><span class="qe-badge explored">{{hex.code}}</span>{{#if hex.name}}<h3>{{hex.name}}</h3>{{/if}}</header>
+  {{#each notes}}<button type="button" class="qe-note-card" data-note="{{uuid}}"><strong>{{title}}</strong><small>{{dateLabel}} · {{author}}</small></button>{{else}}<p class="qe-hint">Nenhuma nota nesta área ainda.</p>{{/each}}
+  {{#if canWrite}}<form data-note-form>
+    <label>Nova nota<textarea name="text" rows="4" maxlength="20000" required placeholder="O que aconteceu aqui?">{{draft.text}}</textarea></label>
+    {{#if needsDate}}<div class="qe-note-date"><label>Anel<input type="number" name="year" step="1" required value="{{date.year}}"></label><label>Ciclo<input type="number" name="cycle" min="1" max="16" required value="{{date.cycle}}"></label><label>Dia<input type="number" name="day" min="1" max="15" required value="{{date.day}}"></label></div>{{/if}}
+    <div class="qe-note-save"><select name="visibility" aria-label="Quem pode ler"><option value="private">Só eu</option><option value="public" {{#if isPublic}}selected{{/if}}>Todos da mesa</option></select><button class="qe-primary" type="submit">Salvar nota</button></div>
+  </form>{{else}}<p class="qe-hint">{{#if open}}Você pode escrever quando o grupo estiver nesta área.{{else}}Libere a área para escrever uma nota.{{/if}}</p>{{/if}}
+</div>

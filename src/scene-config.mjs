@@ -1,4 +1,4 @@
-import {ID, SCHEMA, STATES, validateConfig, readConfig, assertGeometry, enumerateHexes, geometrySignature} from './core.mjs';
+import {ID, SCHEMA, STATES, LABEL_MODES, validateConfig, readConfig, assertGeometry, enumerateHexes, geometrySignature} from './core.mjs';
 
 export async function installSceneConfig(application, html, {open, report}) {
   if (!game.user.isGM) return;
@@ -11,7 +11,7 @@ export async function installSceneConfig(application, html, {open, report}) {
   const render = foundry.applications.handlebars.renderTemplate;
   const content = await render(`modules/${ID}/templates/scene-config.hbs`, {sceneId: scene.id, config,
     states: Object.entries(STATES).map(([value, label]) => ({value, label, selected: value === config.defaultState})),
-    labels: [{value: 'selected', label: 'Só a área selecionada'}, {value: 'none', label: 'Nenhum'}, {value: 'all', label: 'Todos os números curtos'}].map(v => ({...v, selected: v.value === config.labelMode}))});
+    labels: Object.entries(LABEL_MODES).map(([value, label]) => ({value, label, selected: value === config.labelMode}))});
   const button = document.createElement('a'); button.dataset.tab = ID; button.dataset.group = 'sheet'; button.dataset.action = 'tab';
   button.innerHTML = '<i class="fa-solid fa-compass"></i> Explorador'; button.setAttribute('role', 'tab');
   nav.append(button);

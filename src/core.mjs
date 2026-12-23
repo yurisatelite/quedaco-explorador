@@ -1,8 +1,9 @@
 export const ID = 'quedaco-explorador';
-export const SCHEMA = 2;
+export const SCHEMA = 3;
 export const MAX_HEXES = 5000;
 export const STATES = Object.freeze({hidden: 'Oculto', partial: 'Parcial', explored: 'Explorado'});
-export const DEFAULT_CONFIG = Object.freeze({enabled: false, defaultState: 'hidden', showLabels: true, labelMode: 'selected', gmOpacity: 0.22, color: '#111827'});
+export const DEFAULT_CONFIG = Object.freeze({enabled: false, defaultState: 'hidden', showLabels: true, labelMode: 'explored', gmOpacity: 0.7, color: '#111827'});
+export const LABEL_MODES = Object.freeze({explored: 'Número nas áreas liberadas', selected: 'Só a área selecionada', none: 'Nenhum', all: 'Todos os números curtos'});
 export const TERRAINS = ['Não definido', 'Planície', 'Floresta', 'Montanha', 'Deserto', 'Pântano', 'Água', 'Urbano'];
 const clone = value => structuredClone(value);
 const text = (value, max = 200) => String(value ?? '').trim().slice(0, max);
@@ -30,10 +31,20 @@ export function validateConfig(input = {}) {
   if (!/^#[0-9a-f]{6}$/i.test(config.color)) throw Error('Cor de cobertura inválida.');
   if (!Number.isFinite(config.gmOpacity) || config.gmOpacity < 0 || config.gmOpacity > 1) throw Error('Opacidade inválida.');
   const labelMode = input.labelMode ?? (input.showLabels === false ? 'none' : DEFAULT_CONFIG.labelMode);
-  if (!['none', 'selected', 'all'].includes(labelMode)) throw Error('Exibição dos nomes inválida.');
+  if (!Object.hasOwn(LABEL_MODES, labelMode)) throw Error('Exibição dos nomes inválida.');
   return {enabled: config.enabled === true, defaultState: config.defaultState, showLabels: labelMode !== 'none', labelMode, gmOpacity: config.gmOpacity, color: config.color};
 }
 export function readConfig(scene) { return validateConfig(scene.flags?.[ID]?.config); }
+/** Troca somente os valores que ainda são o padrão antigo; escolhas da Mestra ficam como estão. */
+export function migrateConfig(config, schema = 1) {
+  if (schema >= 3) return {};
+  return {...(config.labelMode === 'selected' ? {labelMode: 'explored'} : {}), ...(config.gmOpacity === 0.22 ? {gmOpacity: 0.7} : {})};
+}
+/** Regra única de quando o mapa mostra a etiqueta de uma área. Jogadores só veem as liberadas. */
+export function showsLabel({active, state}, mode, selected, isGM) {
+  if (!active || mode === 'none' || !isGM && state !== 'explored') return false;
+  return mode === 'all' || mode === 'explored' && state === 'explored' || mode === 'selected' && selected;
+}
 export function validateHex(input, offset, config = DEFAULT_CONFIG) {
   offsetKey(offset);
   const state = input.state ?? config.defaultState;

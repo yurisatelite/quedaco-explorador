@@ -1,6 +1,6 @@
 <div class="qe-shell">
   <aside class="qe-sidebar">
-    <div class="qe-brand"><i class="fa-solid fa-compass"></i><div><span>QUEDAÇO</span><strong>Explorador</strong></div><small>0.3.6</small></div>
+    <div class="qe-brand"><i class="fa-solid fa-compass"></i><div><span>QUEDAÇO</span><strong>Explorador</strong></div><small>0.4.0</small></div>
     <label>Mapa da campanha<select name="scene" aria-label="Mapa da campanha">{{#each scenes}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select></label>
     <nav aria-label="Menu do Explorador">{{#each nav}}<button type="button" data-tab="{{id}}" aria-current="{{#if active}}page{{else}}false{{/if}}"><i class="fa-solid fa-{{icon}}"></i>{{label}}</button>{{/each}}</nav>
     <div class="qe-progress"><small>DESCOBERTA DO MAPA</small><strong>{{stats.explored}} <span>/ {{stats.total}} áreas</span></strong><div class="qe-state-counts"><span>{{stats.hidden}} ocultas</span><span>{{stats.partial}} parciais</span></div><small>{{inactiveCount}} desativadas · {{unassignedCount}} sem região</small></div>
@@ -14,7 +14,7 @@
     {{#unless enabled}}{{#unless error}}<div class="qe-message"><span>Ative este mapa para começar a revelar as áreas.</span>{{#if isGM}}<button type="button" data-command="activate">Ativar exploração</button>{{/if}}</div>{{/unless}}{{/unless}}
     {{#if exploration}}
       <div class="qe-workspace">
-        <section class="qe-map-panel"><div class="qe-section-head"><div><h3>Território em descoberta</h3><small>{{#if isGM}}Ctrl/Shift + clique para selecionar várias áreas. No canvas, arraste uma caixa.{{else}}Selecione um lugar para consultar suas informações.{{/if}}</small></div><div class="qe-legend"><span>◌ Oculto</span><span>◐ Parcial</span><span>● Explorado</span></div></div>
+        <section class="qe-map-panel"><div class="qe-section-head"><div><h3>Território em descoberta</h3><small>{{#if isGM}}Clique para editar, botão direito para liberar. Ctrl/Shift + clique seleciona várias.{{else}}Selecione um lugar para consultar suas informações.{{/if}}</small></div><div class="qe-legend"><span>◌ Oculto</span><span>◐ Parcial</span><span>● Explorado</span></div></div>
           {{#if isGM}}<div class="qe-selection-toolbar"><span>{{selectionCount}} selecionadas</span><button type="button" data-command="clear">Limpar seleção</button><label class="qe-check"><input type="checkbox" data-view="showInactive" {{#if showInactive}}checked{{/if}}> Mostrar desativadas</label></div>{{/if}}
           {{#unless error}}<svg class="qe-map" viewBox="{{viewBox}}" role="group" aria-label="Mapa de {{sceneName}}" data-gm="{{isGM}}" style="--qe-gm-opacity:{{config.gmOpacity}};--qe-cover:{{config.color}}">
             {{#if background}}<image href="{{background}}" x="{{bounds.x}}" y="{{bounds.y}}" width="{{bounds.width}}" height="{{bounds.height}}" preserveAspectRatio="none"/>{{/if}}

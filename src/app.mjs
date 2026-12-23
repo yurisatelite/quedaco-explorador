@@ -1,4 +1,4 @@
-import {ID, STATES, TERRAINS, readConfig, enumerateHexes, summary} from './core.mjs';
+import {ID, STATES, TERRAINS, LABEL_MODES, readConfig, enumerateHexes, showsLabel, summary} from './core.mjs';
 
 export function createExplorerApp({getApi, getSelection, getSelections = () => [getSelection()].filter(Boolean), clearSelection = () => {}, report}) {
   const {ApplicationV2, HandlebarsApplicationMixin} = foundry.applications.api;
@@ -20,10 +20,10 @@ export function createExplorerApp({getApi, getSelection, getSelections = () => [
       const records = new Map(hexes.map(h => [h.id, h]));
       const cells = geometry.filter(g => g.active || this.showInactive && isGM).map(g => {
         const h = records.get(g.id), selected = selectionIds.includes(g.id);
-        const labelText = config.labelMode === 'all' || multiple ? h?.shortCode : h?.name || h?.label;
+        const labelText = config.labelMode !== 'selected' || multiple ? h?.shortCode : h?.name || h?.label;
         return {...g, state: h?.state ?? 'hidden', points: g.vertices.map(p => `${p.x},${p.y}`).join(' '), selected,
           name: h?.name || h?.label || g.label, labelLines: wrapMapLabel(labelText,Math.max(8,Math.floor(scene.grid.size * 0.85 / 6)),g.center),
-          showLabel: g.active && config.labelMode !== 'none' && (config.labelMode === 'all' || selected) && (isGM || h?.state === 'explored')};
+          showLabel: showsLabel({active: g.active, state: h?.state}, config.labelMode, selected, isGM)};
       });
       const catalog = api.getCatalog?.() ?? {regions: [], places: [], tags: []}, campaign = api.getCampaignContext?.() ?? {};
       const regionId = selected?.regionId || catalog.regions.find(r => r.name === selected?.region)?.id || (selected?.region ? `legacy:${selected.region}` : '');
@@ -45,7 +45,7 @@ export function createExplorerApp({getApi, getSelection, getSelections = () => [
         search: this.search, showInactive: this.showInactive, unassigned: this.unassigned, selectionIds, selectionCount: selectionIds.length, multiple,
         states: Object.entries(STATES).map(([value, label]) => ({value, label, selected: value === this.filter})),
         defaultStates: Object.entries(STATES).map(([value, label]) => ({value, label, selected: value === config.defaultState})),
-        labelModes: [{value:'selected',label:'Só a área selecionada'},{value:'none',label:'Nenhum'},{value:'all',label:'Todos os números curtos'}].map(v => ({...v,selected:v.value === config.labelMode})),
+        labelModes: Object.entries(LABEL_MODES).map(([value, label]) => ({value, label, selected: value === config.labelMode})),
         terrains: TERRAINS.map(label => ({label, selected: !multiple && label === selected?.terrain})), customTerrain: selected?.terrain && !TERRAINS.includes(selected.terrain) ? selected.terrain : '',
         regions: regions.map(r => ({...r, selected: !multiple && r.id === regionId})), noRegion: !regionId,
         places: catalog.places.map(p => ({...p, selected: !multiple && p.id === selected?.placeId})),
@@ -69,7 +69,7 @@ export function createExplorerApp({getApi, getSelection, getSelections = () => [
       root.querySelectorAll('[data-hex]').forEach(b => b.addEventListener('contextmenu', e => {
         if (!context.isGM) return;
         e.preventDefault();
-        run(async () => { const hex = api.getHex(b.dataset.hex); if (hex.active) await api.setState(hex.id, 'hidden'); });
+        run(async () => { const hex = api.getHex(b.dataset.hex); if (hex.active) await api.setState(hex.id, 'explored'); });
       }));
       root.querySelectorAll('g[data-hex]').forEach(b => b.addEventListener('keydown', e => {if (e.key === 'Enter' || e.key === ' ') {e.preventDefault(); b.dispatchEvent(new MouseEvent('click',{bubbles:true,shiftKey:e.shiftKey,ctrlKey:e.ctrlKey}));}}));
       root.querySelectorAll('[data-state]').forEach(b => b.addEventListener('click', () => run(() => api.setStates(context.selectionIds, b.dataset.state))));

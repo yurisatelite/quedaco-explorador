@@ -27,7 +27,7 @@ test('native save normalizes config and numbers without discarding old records; 
   const scene = mockScene(); scene.flags[ID] = {hexes:{'1_1':{name:'Ponte antiga',state:'explored'}}};
   const changes = {[`flags.${ID}.config.enabled`]:true,[`flags.${ID}.config.gmOpacity`]:0.4};
   validateSceneUpdate(scene,changes,{expand,setProperty,cloneScene});
-  assert.equal(changes.flags[ID].schema,2); assert.equal(changes.flags[ID].config.labelMode,'selected');
+  assert.equal(changes.flags[ID].schema,3); assert.equal(changes.flags[ID].config.labelMode,'explored');
   assert.ok(changes.flags[ID].hexes['1_1'].number);
   assert.equal(scene.flags[ID].hexes['1_1'].name,'Ponte antiga');
   scene.flags[ID].geometry = changes.flags[ID].geometry;

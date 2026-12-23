@@ -1,5 +1,13 @@
 # Histórico
 
+## 0.4.0 · 23/12/2026
+
+- Clique direto no mapa: direito libera, esquerdo bloqueia, sem confirmação e sem abrir janela. Nome, ficha e notas são preservados.
+- Número nas áreas liberadas, para Mestra e jogadores. Clicar nele abre uma janela pequena com as notas do lugar.
+- Pincéis de liberar, parcial e bloquear; controle de opacidade; Ficha completa pela barra.
+- Shift/Ctrl + clique ou arraste seleciona áreas para edição em grupo. No mapa da Ficha completa, o direito agora libera.
+- Cobertura da Mestra em 70%. Cenas que ainda usavam os padrões antigos são atualizadas ao abrir o mundo; ajustes próprios ficam.
+
 ## 0.3.6 · 01/11/2026
 
 - Cada hex agora tem uma ficha hierarquizada: identidade, informações conhecidas pelo grupo, presença de NPCs, diário e painel reservado à Mestra.

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {hexId, parseHexId, validateHex, validateConfig, enumerateHexes, summary, legacyRecords, readHex, ID} from '../src/core.mjs';
+import {hexId, parseHexId, validateHex, validateConfig, enumerateHexes, summary, legacyRecords, readHex, migrateConfig, showsLabel, ID} from '../src/core.mjs';
 import {mockScene} from '../tools/fixture.mjs';
 
 test('IDs bind scene and signed offsets and ignore editable names', () => {
@@ -48,4 +48,14 @@ test('legacy parser handles the three states and skips malformed coordinates', (
   const records = legacyRecords({a: {offset: {i: 1, j: 1}, reveal: true}, b: {offset: {i: 2, j: 2}, reveal: 'partial'}, c: {offset: {i: 3, j: 3}, reveal: false}, d: {offset: {i: '4', j: 4}, reveal: true}});
   assert.deepEqual(summary(records), {total: 3, explored: 1, partial: 1, hidden: 1});
   assert.throws(() => legacyRecords(null));
+});
+test('migration replaces only untouched old defaults and runs once', () => {
+  assert.deepEqual(migrateConfig({labelMode: 'selected', gmOpacity: 0.22}, 2), {labelMode: 'explored', gmOpacity: 0.7});
+  assert.deepEqual(migrateConfig({labelMode: 'none', gmOpacity: 0.4}, 2), {});
+  assert.deepEqual(migrateConfig({labelMode: 'selected', gmOpacity: 0.22}, 3), {});
+});
+test('players only ever see labels of released active areas', () => {
+  for (const mode of ['explored', 'all', 'selected', 'none']) for (const state of ['hidden', 'partial']) assert.equal(showsLabel({active: true, state}, mode, true, false), false);
+  assert.equal(showsLabel({active: true, state: 'explored'}, 'explored', false, false), true);
+  assert.equal(showsLabel({active: false, state: 'explored'}, 'all', false, true), false);
 });

@@ -30,7 +30,7 @@ if (id) {
 | `renumberAreas(sceneId)` | Numera consecutivamente as áreas ativas; IDs e conteúdo não mudam. |
 | `setState(hexId, state)` | Promise. Mestra; `hidden`, `partial` ou `explored`. |
 | `setStates(hexIds, state)` | Promise. Mestra; valida a lista e grava uma única atualização de cena. |
-| `configureScene(sceneId, changes)` | Promise. Mestra; enabled, defaultState, labelMode (none/selected/all), color, gmOpacity. showLabels é aceito por compatibilidade. |
+| `configureScene(sceneId, changes)` | Promise. Mestra; enabled, defaultState, labelMode (explored/selected/none/all; padrão explored), color, gmOpacity. showLabels é aceito por compatibilidade. |
 | `exportScene(sceneId)` | Mestra; JSON serializável com schema, geometria, configuração e hexes. |
 | `importWorldExplorer(sceneId)` | Promise. Mestra; `{imported, skipped}`. Preserva registros já cadastrados. |
 
